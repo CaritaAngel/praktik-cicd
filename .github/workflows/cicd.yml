@@ -1,0 +1,57 @@
+name: Praktikum CI CD Podman Docker
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  testing:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pytest
+        run: pip install pytest
+
+      - name: Run Testing
+        run: pytest -v
+
+  build-podman:
+    needs: testing
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Podman
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman
+
+      - name: Build Image with Podman
+        run: podman build -t praktik-cicd-podman .
+
+      - name: Run Container with Podman
+        run: podman run --rm praktik-cicd-podman
+
+  build-docker:
+    needs: testing
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Image with Docker
+        run: docker build -t praktik-cicd-docker .
+
+      - name: Run Container with Docker
+        run: docker run --rm praktik-cicd-docker
